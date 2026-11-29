@@ -565,6 +565,25 @@ a:focus-visible, summary:focus-visible { outline: 3px solid rgba(76,88,214,.5); 
   .steps { grid-template-columns: 1fr; }
   .soon-link { display: block; margin: 14px 0 0; }
 }
+/* ---------- 기기별 순서: PC 는 확장 먼저, 폰은 앱 먼저 ---------- */
+main { display: flex; flex-direction: column; }
+.hero-pc { order: 0; } .hero-phone { order: 0; display: none; }
+#pc { order: 1; } #install { order: 2; } #app { order: 3; } #sync { order: 4; }
+#rules { order: 5; } .pricing { order: 6; } #faq { order: 7; } .final { order: 8; }
+.phone-first { display: none; }
+/* PC 첫 화면에 브라우저 화면이 있으니, 바로 아래 PC 구역에서는 빼고 설명을 두 줄로 */
+#pc .browser { display: none; }
+#pc .pc-grid { grid-template-columns: 1fr; }
+#pc .points { grid-template-columns: 1fr 1fr; column-gap: 40px; }
+.hero-pc .wrap { grid-template-columns: .9fr 1.1fr; }
+.hero-pc .browser { align-self: center; }
+@media (hover: none) and (pointer: coarse), (max-width: 700px) {
+  .hero-pc { display: none; } .hero-phone { display: block; }
+  #app { order: 1; } #pc { order: 2; } #install { order: 3; }
+  .pc-first { display: none; } .phone-first { display: inline-flex; }
+  #pc .browser { display: block; }
+  #pc .points { grid-template-columns: 1fr; }
+}
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
 </style>
 </head>
@@ -578,18 +597,57 @@ a:focus-visible, summary:focus-visible { outline: 3px solid rgba(76,88,214,.5); 
       <a class="logo" href="#"><img src="assets/icon.png" alt="">스크린 영어 쉐도잉</a>
     </div>
     <nav aria-label="주요 메뉴">
-      <a href="#app">앱</a>
       <a href="#pc">PC 확장 프로그램</a>
+      <a href="#app">앱</a>
       <a href="#rules">발음 규칙</a>
       <a href="#pricing">프리미엄</a>
       <a href="#faq">자주 묻는 질문</a>
     </nav>
-    <a class="btn btn-primary" href="https://play.google.com/store/apps/details?id=com.futureurhero.sceneshadow">앱 받기</a>
+    <a class="btn btn-store pc-first" href="https://chromewebstore.google.com/detail/nfoocdnfjgclhmgfhlmkkbmjmleiabec" target="_blank" rel="noopener">크롬에 추가</a>
+    <a class="btn btn-primary phone-first" href="https://play.google.com/store/apps/details?id=com.futureurhero.sceneshadow">앱 받기</a>
   </div>
 </header>
 
 <main>
-  <section class="hero">
+  <!-- 첫 화면은 기기마다 다르게: PC로 오면 크롬 확장, 폰으로 오면 앱 (폰에서는 확장을 설치할 수 없어서) -->
+  <section class="hero hero-pc">
+    <div class="wrap">
+      <div>
+        <span class="eyebrow">PC 크롬 확장 프로그램 + 폰 앱</span>
+        <h1>넷플릭스·유튜브가<br>그대로 <em>영어 교재</em></h1>
+        <p class="lead">보던 영상 오른쪽에 대사 전체가 펼쳐지고, 영어·한국어 자막이 함께 나와요. 한 문장씩 듣고, 따라 말하고, 안 들리는 문장은 <b>들리니</b>로 왜 안 들리는지 풀어 보세요.</p>
+        <div class="cta">
+          <a class="btn btn-store" href="https://chromewebstore.google.com/detail/nfoocdnfjgclhmgfhlmkkbmjmleiabec" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M12 8.5h8.2M9 13.7 4.9 6.6M15 13.7l-4.1 7.1"/></svg>크롬 웹 스토어에서 추가 · 무료</a>
+          <a class="btn btn-ghost" href="#app">폰 앱도 있어요</a>
+        </div>
+        <p class="hero-note">Windows·Mac 크롬 · 회원가입 없이 바로 시작 · <a href="#install">설치 방법 보기 →</a></p>
+        <div class="qr">
+          <img src="assets/play-qr.svg" alt="Google Play 스크린 영어 쉐도잉 페이지로 가는 QR 코드" width="96" height="96">
+          <div><b>폰 앱은 카메라로 찍어 설치</b><span>폰에 있는 미드·영화 파일로 쉐도잉 · 소리 받아쓰는 들리니</span></div>
+        </div>
+      </div>
+      <div class="browser" role="img" aria-label="PC 확장 프로그램 화면 예시: 영상 아래 영어·한국어 자막, 오른쪽에 대사 목록">
+        <div class="bar"><i></i><i></i><i></i><span></span></div>
+        <div class="stage">
+          <div class="video">
+            <div class="ovl">
+              <div class="en">Are you kidding? I'm gonna eat 'em all.</div>
+              <div class="ko">무슨 소리야? 내가 다 먹을 건데.</div>
+            </div>
+            <div class="navi"><b></b><b></b><b></b><hr><b class="on"></b><b></b><b></b><hr><b class="on"></b><b class="on"></b></div>
+          </div>
+          <div class="panel">
+            <div class="seg"><span>전체 자막</span><span>저장됨</span></div>
+            <div class="row"><small>0:00:01</small><div><p>Morning! What smells so good?</p><p>좋은 아침! 뭐가 이렇게 좋은 냄새야?</p></div></div>
+            <div class="row"><small>0:00:04</small><div><p>Pancakes. Don't get too excited, I kinda burned the first one.</p><p>팬케이크. 너무 기대하진 마, 첫 장은 좀 태웠어.</p></div></div>
+            <div class="row active"><small>0:00:08</small><div><p>Are you kidding? I'm gonna eat 'em all.</p><p>무슨 소리야? 내가 다 먹을 건데.</p></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="hero hero-phone">
     <div class="wrap">
       <div>
         <span class="eyebrow">폰 앱 + PC 크롬 확장 프로그램</span>
