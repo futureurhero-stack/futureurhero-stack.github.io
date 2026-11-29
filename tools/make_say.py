@@ -19,6 +19,10 @@ SPOKEN = {
     'did you': 'didju',  # didja 는 '디자'에 가깝게 읽었다
     'real': 'real.',  # 마침표가 없으면 "Real?" 처럼 끝을 올려 읽었다
     'this': 'this.',
+    'probably': 'probly',  # 철자대로면 '프라버블리', 실제 빠른 말은 '프라블리'
+    "I don't know": 'I dunno',
+    'walked': 'walked.',  # 단어 하나는 끝을 올려 묻는 말처럼 읽을 수 있어 마침표를 붙인다
+    'played': 'played.',
 }
 
 
