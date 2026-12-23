@@ -217,8 +217,12 @@ header .wrap { display: flex; align-items: center; gap: 28px; height: 64px; }
 .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; text-decoration: none; }
 .logo img { width: 30px; height: 30px; border-radius: 8px; }
 nav { display: flex; gap: 22px; margin-left: auto; font-size: 15px; color: var(--ink-2); }
-nav a { text-decoration: none; }
-nav a:hover { color: var(--ink); }
+nav a { position: relative; display: flex; align-items: center; height: 64px; text-decoration: none; transition: color .15s; }
+/* 지금 보고 있는 메뉴: 글자색과 머리글 아래 끝에 붙는 막대 (글자 굵기를 바꾸면 옆 메뉴가 밀려서 그대로 둔다) */
+nav a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; border-radius: 3px 3px 0 0; background: var(--brand); transform: scaleX(0); transition: transform .2s ease-out; }
+nav a[aria-current] { color: var(--brand); -webkit-text-stroke: .35px currentColor; }
+nav a[aria-current]::after { transform: scaleX(1); }
+nav a:not([aria-current]):hover { color: var(--ink); }
 .btn {
   display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 22px; border-radius: 999px;
   font-weight: 650; font-size: 16px; text-decoration: none; transition: transform .15s ease, background .15s ease, box-shadow .15s ease;
@@ -853,8 +857,8 @@ main { display: flex; flex-direction: column; }
             <li><span>PC에서 저장한 문장은 <b>즐겨찾기 → PC</b>에서 볼 수 있어요.</span></li>
           </ol>
           <div class="howto-figs">
-            <figure><img src="assets/sync-app-login.webp" alt="앱 마이 탭의 구글 계정 카드" loading="lazy"><figcaption>마이 탭 → 구글 로그인</figcaption></figure>
-            <figure><img src="assets/sync-app-pc.webp" alt="앱 즐겨찾기의 PC 탭에 모인 넷플릭스·유튜브 문장" loading="lazy"><figcaption>즐겨찾기 → PC</figcaption></figure>
+            <figure><img src="assets/sync-app-login.webp" width="720" height="337" alt="앱 마이 탭의 구글 계정 카드" loading="lazy"><figcaption>마이 탭 → 구글 로그인</figcaption></figure>
+            <figure><img src="assets/sync-app-pc.webp" width="720" height="880" alt="앱 즐겨찾기의 PC 탭에 모인 넷플릭스·유튜브 문장" loading="lazy"><figcaption>즐겨찾기 → PC</figcaption></figure>
           </div>
         </div>
         <div class="howto-col">
@@ -865,8 +869,8 @@ main { display: flex; flex-direction: column; }
             <li><span>폰에서 저장한 문장은 대사 패널의 <b>저장됨</b> 탭에 함께 나와요.</span></li>
           </ol>
           <div class="howto-figs">
-            <figure><img src="assets/sync-pc-login.webp" alt="확장 프로그램 팝업의 구글로 로그인 버튼" loading="lazy"><figcaption>툴바 아이콘 → 구글로 로그인</figcaption></figure>
-            <figure><img src="assets/sync-pc-saved.webp" alt="대사 패널의 저장됨 탭" loading="lazy"><figcaption>대사 패널 → 저장됨</figcaption></figure>
+            <figure><img src="assets/sync-pc-login.webp" width="640" height="770" alt="확장 프로그램 팝업의 구글로 로그인 버튼" loading="lazy"><figcaption>툴바 아이콘 → 구글로 로그인</figcaption></figure>
+            <figure><img src="assets/sync-pc-saved.webp" width="640" height="934" alt="대사 패널의 저장됨 탭" loading="lazy"><figcaption>대사 패널 → 저장됨</figcaption></figure>
           </div>
         </div>
       </div>
@@ -1096,6 +1100,33 @@ document.querySelectorAll('.rule .ex').forEach(function (b) {
     (window.dataLayer = window.dataLayer || []).push({ event: 'rule_listen', rule_example: text });
   });
 });
+
+// 지금 보고 있는 구역의 메뉴를 표시한다. 메뉴에 없는 구역은 내용이 가까운 메뉴로 친다.
+(function () {
+  var NEAR = { install: 'pc', sync: 'app' };
+  var links = {}, waiting = false;
+  document.querySelectorAll('header nav a').forEach(function (a) { links[a.hash.slice(1)] = a; });
+  var secs = Array.prototype.slice.call(document.querySelectorAll('main > section'));
+  function mark() {
+    waiting = false;
+    var line = innerHeight * 0.35, now = null;
+    secs.forEach(function (sec) {
+      // 화면 순서는 CSS order 로 바뀌므로 코드 순서가 아니라 실제 위치로 찾는다
+      var r = sec.getBoundingClientRect();
+      if (r.height && r.top <= line && r.bottom > line) now = sec;
+    });
+    var id = now ? (now.classList.contains('final') ? 'faq' : NEAR[now.id] || now.id) : '';
+    Object.keys(links).forEach(function (k) {
+      if (k === id) links[k].setAttribute('aria-current', 'true');
+      else links[k].removeAttribute('aria-current');
+    });
+  }
+  function ask() { if (!waiting) { waiting = true; requestAnimationFrame(mark); } }
+  addEventListener('scroll', ask, { passive: true });
+  addEventListener('resize', ask);
+  addEventListener('load', ask);
+  mark();
+})();
 
 // 스토어 링크에 출처(utm)를 이어 붙인다. 블로그·쇼츠에서 ?utm_source=… 로 들어온 사람이
 // 설치를 누르면 웹스토어 대시보드·Play Console 획득 보고서에도 그 출처가 남게 하려는 것.
